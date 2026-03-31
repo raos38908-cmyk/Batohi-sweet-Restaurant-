@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Batohi Sweets & Restaurant</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f8f9fa; color: #212529; line-height: 1.4; }
+    .offer-bar { position: sticky; top: 0; background: #28a745; color: white; text-align: center; padding: 8px; font-size: 14px; font-weight: 600; z-index: 10; }
+    .header { background: white; padding: 20px 16px; text-align: center; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+    .header h1 { font-size: 24px; font-weight: 700; margin-bottom: 4px; }
+    .header p { font-size: 14px; color: #6c757d; margin-bottom: 4px; }
+    .tagline { font-size: 12px; color: #28a745; font-weight: 600; }
+    .menu { padding: 16px; display: grid; grid-template-columns: 1fr; gap: 16px; max-width: 400px; margin: 0 auto; }
+    @media (min-width: 500px) { .menu { grid-template-columns: repeat(2, 1fr); max-width: 800px; gap: 20px; } }
+    @media (min-width: 768px) { .menu { grid-template-columns: repeat(3, 1fr); max-width: 1200px; } }
+    .item { background: white; border-radius: 12px; padding: 16px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); transition: box-shadow 0.2s; }
+    .item:hover { box-shadow: 0 4px 16px rgba(0,0,0,0.15); }
+    .item-emoji { font-size: 48px; display: block; margin-bottom: 8px; }
+    .item-name { font-size: 16px; font-weight: 600; margin-bottom: 4px; }
+    .item-price { font-size: 20px; font-weight: 700; color: #dc3545; margin-bottom: 12px; }
+    .item-price::before { content: '₹'; font-size: 16px; }
+    .controls { display: flex; align-items: center; gap: 8px; }
+    .qty-display { display: none; align-items: center; gap: 8px; font-weight: 600; color: #28a745; }
+    .qty-display.show { display: flex; }
+    .qty-btn { background: #f8f9fa; border: 1px solid #dee2e6; border-radius: 50%; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 600; cursor: pointer; transition: all 0.2s; }
+    .qty-btn:hover { background: #e9ecef; }
+    .qty-btn:active { transform: scale(0.95); }
+    .remove { color: #dc3545; font-size: 20px; cursor: pointer; padding: 4px; }
+    .add-btn { flex: 1; background: #28a745; color: white; border: none; border-radius: 8px; padding: 12px; font-size: 16px; font-weight: 600; cursor: pointer; transition: all 0.2s; }
+    .add-btn:hover { background: #218838; transform: translateY(-1px); }
+    .add-btn:active { transform: translateY(0); }
+    .floating-cart { position: fixed; bottom: 20px; right: 20px; background: #28a745; color: white; border-radius: 50%; width: 60px; height: 60px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 24px; cursor: pointer; box-shadow: 0 4px 12px rgba(40,167,69,0.4); transition: all 0.2s; z-index: 20; }
+    .floating-cart:hover { transform: scale(1.1); box-shadow: 0 6px 20px rgba(40,167,69,0.5); }
+    .cart-badge { position: absolute; top: -4px; right: -4px; background: #dc3545; color: white; border-radius: 50%; width: 24px; height: 24px; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center; min-width: 24px; }
+    .cart-total { font-size: 12px; font-weight: 600; margin-top: 2px; }
+    .cart-modal { position: fixed; bottom: 0; left: 0; right: 0; background: white; border-top-left-radius: 20px; border-top-right-radius: 20px; box-shadow: 0 -4px 20px rgba(0,0,0,0.1); transform: translateY(100%); transition: transform 0.3s ease; z-index: 30; max-height: 80vh; overflow-y: auto; }
+    .cart-modal.open { transform: translateY(0); }
+    @media (min-width: 768px) { .cart-modal { left: 50%; right: auto; width: 500px; margin-left: -250px; max-height: 70vh; } }
+    .cart-header { padding: 20px 16px 16px; border-bottom: 1px solid #dee2e6; display: flex; justify-content: space-between; align-items: center; }
+    .cart-title { font-size: 20px; font-weight: 700; }
+    .cart-close { background: none; border: none; font-size: 24px; cursor: pointer; color: #6c757d; }
+    .cart-empty { padding: 40px 16px; text-align: center; color: #6c757d; }
+    .cart-item { display: flex; align-items: center; padding: 16px; border-bottom: 1px solid #f8f9fa; gap: 12px; }
+    .cart-item:last-child { border-bottom: none; }
+    .cart-name { flex: 1; font-weight: 600; }
+    .cart-price { font-weight: 600; color: #dc3545; }
+    .cart-qty-controls { display: flex; align-items: center; gap: 8px; }
+    .cart-subtotal { font-size: 18px; font-weight: 700; color: #dc3545; text-align: center; padding: 16px; border-top: 2px solid #dee2e6; }
+    .cart-actions { padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+    .btn { padding: 14px; border-radius: 8px; font-size: 16px; font-weight: 600; cursor: pointer; transition: all 0.2s; border: none; }
+    .btn-order { background: #28a745; color: white; }
+    .btn-order:hover { background: #218838; }
+    .btn-clear { background: #6c757d; color: white; }
+    .btn-clear:hover { background: #5a6268; }
+    .backdrop { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); opacity: 0; visibility: hidden; transition: all 0.3s; z-index: 25; }
+    .backdrop.show { opacity: 1; visibility: visible; }
+  </style>
+</head>
+<body>
+  <div class="offer-bar">🔥 20% OFF on WhatsApp Orders • ⭐ Review & Get FREE Soft Drink</div>
+  <div class="header">
+    <h1>Batohi Sweets & Restaurant</h1>
+    <p>Lucknow - Varanasi Highway, Raghuupur, Salon, Uttar Pradesh 229127</p>
+    <p class="tagline">Scan • Select • Order on WhatsApp</p>
+  </div>
+  <div class="menu" id="menu"></div>
+
+  <div class="floating-cart" id="floatingCart" onclick="toggleCart()">
+    🛒
+    <div class="cart-badge" id="cartBadge" style="display:none;">0</div>
+    <div class="cart-total" id="cartTotal">₹0</div>
+  </div>
+
+  <div class="backdrop" id="backdrop" onclick="closeCart()"></div>
+  <div class="cart-modal" id="cartModal">
+    <div class="cart-header">
+      <div class="cart-title">Your Cart</div>
+      <button class="cart-close" onclick="closeCart()">×</button>
+    </div>
+    <div id="cartList"></div>
+    <div class="cart-subtotal" id="cartSubtotal">Total: ₹0</div>
+    <div class="cart-actions">
+      <button class="btn btn-order" id="orderBtn" onclick="orderOnWhatsApp()" style="display:none;">Order on WhatsApp</button>
+      <button class="btn btn-clear" onclick="clearCart()">Clear Cart</button>
+    </div>
+  </div>
+
+  <script>
+    const items = [
+      { name: 'Paneer Butter Masala', price: 220 },
+      { name: 'Veg Biryani', price: 180 },
+      { name: 'Masala Dosa', price: 120 },
+      { name: 'Chole Bhature', price: 140 },
+      { name: 'Cheese Burger', price: 150 },
+      { name: 'Margherita Pizza', price: 250 },
+      { name: 'White Sauce Pasta', price: 200 },
+      { name: 'Cold Coffee', price: 90 },
+      { name: 'Gulab Jamun (2 pcs)', price: 60 },
+      { name: 'Special Thali', price: 280 }
+    ];
+    const emojis = ['🍛','🍚','🥘','🫓','🍔','🍕','🍝','☕','🍩','🍱'];
+
+    let cart = [];
+
+    function renderMenu() {
+      const menu = document.getElementById('menu');
+      menu.innerHTML = items.map((item, id) => `
+        <div class="item" data-id="${id}">
+          <span class="item-emoji">${emojis[id]}</span>
+          <div class="item-name">${item.name}</div>
+          <div class="item-price">${item.price}</div>
+          <div class="controls">
+            <div class="qty-display" data-qty-id="${id}">
+              <button class="qty-btn" onclick="updateQty(${id}, -1)">−</button>
+              <span class="qty" id="qty-${id}">0</span>
+              <button class="qty-btn" onclick="updateQty(${id}, 1)">+</button>
+              <span class="remove" onclick="removeItem(${id})">×</span>
+            </div>
+            <button class="add-btn" id="add-${id}" onclick="addToCart(${id})">Add to Cart</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function addToCart(id) {
+      const item = cart.find(c => c.id === id);
+      if (item) {
+        item.qty++;
+      } else {
+        cart.push({ id, ...items[id], qty: 1 });
+      }
+      updateUI(id);
+    }
+
+    function updateQty(id, delta) {
+      const item = cart.find(c => c.id === id);
+      if (item) {
+        item.qty = Math.max(0, item.qty + delta);
+        if (item.qty === 0) {
+          cart = cart.filter(c => c.id !== id);
+        }
+        updateUI(id);
+      }
+    }
+
+    function removeItem(id) {
+      cart = cart.filter(c => c.id !== id);
+      updateUI(id);
+    }
+
+    function updateUI(id) {
+      const itemEl = document.querySelector(`[data-id="${id}"]`);
+      const qtyDisplay = itemEl.querySelector('.qty-display');
+      const addBtn = itemEl.querySelector('.add-btn');
+      const qtySpan = document.getElementById(`qty-${id}`);
+      const item = cart.find(c => c.id === id);
+
+      if (item && item.qty > 0) {
+        qtyDisplay.classList.add('show');
+        addBtn.style.display = 'none';
+        qtySpan.textContent = item.qty;
+      } else {
+        qtyDisplay.classList.remove('show');
+        addBtn.style.display = 'block';
+      }
+      updateFloating();
+      updateCartModal();
+    }
+
+    function getTotalItems() {
+      return cart.reduce((sum, c) => sum + c.qty, 0);
+    }
+
+    function getTotalPrice() {
+      return cart.reduce((sum, c) => sum + (c.price * c.qty), 0);
+    }
+
+    function updateFloating() {
+      const totalItems = getTotalItems();
+      const totalPrice = getTotalPrice();
+      const badge = document.getElementById('cartBadge');
+      const totalEl = document.getElementById('cartTotal');
+      if (totalItems > 0) {
+        badge.style.display = 'flex';
+        badge.textContent = totalItems;
+        totalEl.textContent = `₹${totalPrice}`;
+      } else {
+        badge.style.display = 'none';
+        totalEl.textContent = '₹0';
+      }
+    }
+
+    function updateCartModal() {
+      const list = document.getElementById('cartList');
+      const subtotalEl = document.getElementById('cartSubtotal');
+      const orderBtn = document.getElementById('orderBtn');
+      const totalPrice = getTotalPrice();
+
+      if (cart.length === 0) {
+        list.innerHTML = '<div class="cart-empty">Your cart is empty<br><small>Add items from the menu</small></div>';
+        orderBtn.style.display = 'none';
+      } else {
+        list.innerHTML = cart.map(c => `
+          <div class="cart-item">
+            <div class="cart-name">${c.name}</div>
+            <div class="cart-qty-controls">
+              <button class="qty-btn" onclick="updateQty(${c.id}, -1)">−</button>
+              <span>${c.qty}</span>
+              <button class="qty-btn" onclick="updateQty(${c.id}, 1)">+</button>
+            </div>
+            <div class="cart-price">₹${c.price * c.qty}</div>
+            <span class="remove" onclick="removeItem(${c.id})" style="font-size:20px;">×</span>
+          </div>
+        `).join('');
+        subtotalEl.textContent = `Total: ₹${totalPrice}`;
+        orderBtn.style.display = 'block';
+      }
+    }
+
+    function toggleCart() {
+      const modal = document.getElementById('cartModal');
+      const backdrop = document.getElementById('backdrop');
+      modal.classList.toggle('open');
+      backdrop.classList.toggle('show');
+    }
+
+    function closeCart() {
+      document.getElementById('cartModal').classList.remove('open');
+      document.getElementById('backdrop').classList.remove('show');
+    }
+
+    function clearCart() {
+      cart = [];
+      document.querySelectorAll('.qty-display').forEach(el => el.classList.remove('show'));
+      document.querySelectorAll('.add-btn').forEach(btn => btn.style.display = 'block');
+      updateFloating();
+      updateCartModal();
+    }
+
+    function orderOnWhatsApp() {
+      if (cart.length === 0) return;
+      let message = 'Hi, I want to order:\n';
+      cart.forEach(c => {
+        message += `${c.qty}x ${c.name} – ₹${c.price * c.qty}\n`;
+      });
+      message += `Total: ₹${getTotalPrice()} (20% discount applied)`;
+      const encoded = encodeURIComponent(message);
+      window.open(`https://wa.me/917080622829?text=${encoded}`, '_blank');
+      closeCart();
+    }
+
+    // Init
+    renderMenu();
+    updateFloating();
+    updateCartModal();
+  </script>
+</body>
+</html>
